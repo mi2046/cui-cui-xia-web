@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>催催侠 - AI智能催款话术</title>
+  <style>
+    /* ==================== RESET & BASE ==================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --primary-light: #d1fae5;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-600: #4b5563;
+      --gray-700: #374151;
+      --gray-800: #1f2937;
+      --gray-900: #111827;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+      --shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
+      --radius: 12px;
+      --radius-lg: 16px;
+    }
+    html, body { height: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      background: var(--gray-50);
+      color: var(--gray-800);
+      line-height: 1.5;
+      min-height: 100%;
+      -webkit-font-smoothing: antialiased;
+    }
+    .app { max-width: 480px; margin: 0 auto; min-height: 100dvh; display: flex; flex-direction: column; background: var(--gray-50); }
+    /* ==================== TOP BAR ==================== */
+    .topbar {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(16,185,129,0.3);
+    }
+    .topbar-title { font-size: 17px; font-weight: 700; letter-spacing: 0.5px; }
+    .topbar-back { background: none; border: none; color: #fff; font-size: 15px; cursor: pointer; padding: 4px 8px; border-radius: 6px; display: flex; align-items: center; gap: 4px; }
+    .topbar-back:active { background: rgba(255,255,255,0.15); }
+    .topbar-right { display: flex; gap: 12px; align-items: center; }
+    .topbar-btn { background: none; border: none; color: #fff; font-size: 14px; cursor: pointer; padding: 4px 8px; border-radius: 6px; font-weight: 500; }
+    .topbar-btn:active { background: rgba(255,255,255,0.15); }
+    /* ==================== BOTTOM NAV ==================== */
+    .bottom-nav {
+      background: #fff;
+      border-top: 1px solid var(--gray-200);
+      display: flex;
+      padding: 6px 0 env(safe-area-inset-bottom);
+      position: sticky;
+      bottom: 0;
+      z-index: 100;
+      box-shadow: 0 -2px 8px rgba(0,0,0,0.05);
+    }
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 8px 4px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--gray-400);
+      font-size: 10px;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-item.active { color: var(--primary); }
+    .nav-item svg { width: 22px; height: 22px; }
+    /* ==================== VIEWS ==================== */
+    .view { display: none; flex-direction: column; flex: 1; padding-bottom: 80px; }
+    .view.active { display: flex; }
+    /* ==================== PAGE: LOGIN ==================== */
+    .login-bg {
+      background: linear-gradient(160deg, #10b981 0%, #065f46 60%, #064e3b 100%);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 40px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .login-bg::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 240px; height: 240px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 50%;
+    }
+    .login-bg::after {
+      content: '';
+      position: absolute;
+      bottom: -80px; left: -40px;
+      width: 200px; height: 200px;
+      background: rgba(255,255,255,0.04);
+      border-radius: 50%;
+    }
+    .login-card {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      padding: 32px 24px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      z-index: 1;
+    }
+    .login-logo {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .login-logo-icon {
+      width: 56px; height: 56px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+      box-shadow: 0 4px 12px rgba(16,185,129,0.3);
+    }
+    .login-logo-icon svg { width: 32px; height: 32px; fill: #fff; }
+    .login-logo h1 { font-size: 22px; font-weight: 800; color: var(--gray-800); }
+    .login-logo p { font-size: 13px; color: var(--gray-400); margin-top: 4px; }
+    .form-group { margin-bottom: 16px; }
+    .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--gray-700); margin-bottom: 6px; }
+    .form-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius);
+      font-size: 15px;
+      color: var(--gray-800);
+      background: var(--gray-50);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    .form-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(16,185,129,0.12); }
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(16,185,129,0.3);
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .btn-primary:active { opacity: 0.9; transform: scale(0.98); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .btn-secondary {
+      width: 100%;
+      padding: 12px;
+      background: var(--gray-100);
+      color: var(--gray-700);
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: background 0.2s;
+    }
+    .btn-secondary:active { background: var(--gray-200); }
+    .login-toggle {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 13px;
+      color: var(--gray-500);
+    }
+    .login-toggle a { color: var(--primary); font-weight: 600; text-decoration: none; cursor: pointer; }
+    .login-toggle a:active { text-decoration: underline; }
+    .disclaimer-box {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--gray-600);
+      line-height: 1.6;
+    }
+    .disclaimer-box strong { color: var(--warning); }
+    .error-msg {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--danger);
+      margin-bottom: 12px;
+      display: none;
+    }
+    .error-msg.show { display: block; }
+    /* ==================== PAGE: DASHBOARD ==================== */
+    .dash-header {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      padding: 24px 20px 32px;
+      color: #fff;
+    }
+    .dash-greeting { font-size: 14px; opacity: 0.85; margin-bottom: 4px; }
+    .dash-title { font-size: 22px; font-weight: 800; }
+    .dash-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .stat-card {
+      background: rgba(255,255,255,0.18);
+      border-radius: var(--radius);
+      padding: 14px 10px;
+      text-align: center;
+      backdrop-filter: blur(4px);
+    }
+    .stat-value { font-size: 22px; font-weight: 800; }
+    .stat-label { font-size: 11px; opacity: 0.85; margin-top: 2px; }
+    .dash-content { padding: 0 16px; margin-top: -16px; }
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--gray-800);
+      margin: 20px 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .section-title .more {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--primary);
+      cursor: pointer;
+    }
+    /* ==================== INVOICE CARDS ==================== */
+    .invoice-list { display: flex; flex-direction: column; gap: 10px; }
+    .invoice-card {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--gray-100);
+      cursor: pointer;
+      transition: box-shadow 0.2s, transform 0.1s;
+    }
+    .invoice-card:active { transform: scale(0.99); box-shadow: var(--shadow); }
+    .invoice-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+    .invoice-client { font-size: 15px; font-weight: 700; color: var(--gray-800); }
+    .invoice-amount { font-size: 17px; font-weight: 800; color: var(--danger); }
+    .invoice-bottom { display: flex; justify-content: space-between; align-items: center; }
+    .invoice-project { font-size: 12px; color: var(--gray-400); }
+    .invoice-status {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 20px;
+    }
+    .status-paid { background: #d1fae5; color: #065f46; }
+    .status-overdue { background: #fee2e2; color: #991b1b; }
+    .status-pending { background: #fef3c7; color: #92400e; }
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--gray-400);
+    }
+    .empty-icon { font-size: 48px; margin-bottom: 12px; }
+    .empty-state p { font-size: 14px; }
+    /* ==================== FAB ==================== */
+    .fab {
+      position: fixed;
+      bottom: 80px;
+      right: calc(50% - 220px);
+      width: 52px;
+      height: 52px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      font-size: 26px;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(16,185,129,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 90;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .fab:active { transform: scale(0.95); }
+    /* ==================== MODAL ==================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 200;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      animation: slideUp 0.3s ease;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .modal-handle {
+      width: 36px;
+      height: 4px;
+      background: var(--gray-300);
+      border-radius: 2px;
+      margin: 12px auto 0;
+    }
+    .modal-header {
+      padding: 16px 20px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .modal-title { font-size: 17px; font-weight: 700; }
+    .modal-close {
+      background: var(--gray-100);
+      border: none;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: var(--gray-500);
+    }
+    .modal-body { padding: 20px; }
+    .modal-footer {
+      padding: 12px 20px 20px;
+      display: flex;
+      gap: 10px;
+    }
+    .modal-footer .btn-primary { flex: 1; }
+    .modal-footer .btn-secondary { flex: 1; margin-top: 0; }
+    /* ==================== PAGE: AI GENERATE ==================== */
+    .ai-page { padding: 16px; }
+    .ai-intro {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      color: #fff;
+      margin-bottom: 20px;
+    }
+    .ai-intro h2 { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+    .ai-intro p { font-size: 13px; opacity: 0.85; }
+    .ai-form { display: flex; flex-direction: column; gap: 14px; }
+    .form-select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius);
+      font-size: 15px;
+      color: var(--gray-800);
+      background: var(--gray-50);
+      outline: none;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239ca3af' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+    }
+    .form-select:focus { border-color: var(--primary); }
+    .ai-result {
+      background: var(--gray-50);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-top: 8px;
+      display: none;
+    }
+    .ai-result.show { display: block; }
+    .ai-loading {
+      text-align: center;
+      padding: 32px;
+      color: var(--gray-400);
+      display: none;
+    }
+    .ai-loading.show { display: block; }
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid var(--gray-200);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .msg-card {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 10px;
+      border: 1px solid var(--gray-100);
+    }
+    .msg-type {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+    .msg-text { font-size: 14px; color: var(--gray-800); line-height: 1.7; white-space: pre-wrap; }
+    .msg-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .msg-actions button {
+      flex: 1;
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: opacity 0.2s;
+    }
+    .msg-actions button:active { opacity: 0.8; }
+    .btn-copy { background: var(--primary-light); color: var(--primary-dark); }
+    .btn-share { background: var(--gray-100); color: var(--gray-700); }
+    .ai-tip {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-radius: var(--radius);
+      padding: 12px;
+      font-size: 13px;
+      color: #92400e;
+      margin-top: 12px;
+    }
+    .ai-tip strong { display: block; margin-bottom: 4px; }
+    /* ==================== PAGE: CLIENTS ==================== */
+    .clients-page { padding: 16px; }
+    .search-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .search-bar input { flex: 1; }
+    .btn-add {
+      padding: 12px 16px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .client-card {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--gray-100);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .client-card:active { background: var(--gray-50); }
+    .client-info .client-name { font-size: 15px; font-weight: 700; color: var(--gray-800); }
+    .client-info .client-phone { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
+    .client-arrow { color: var(--gray-300); font-size: 18px; }
+    /* ==================== TOAST ==================== */
+    .toast {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: var(--gray-800);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 24px;
+      font-size: 14px;
+      font-weight: 500;
+      z-index: 300;
+      opacity: 0;
+      transition: opacity 0.3s, transform 0.3s;
+      pointer-events: none;
+      white-space: nowrap;
+      box-shadow: var(--shadow-lg);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.success { background: #065f46; }
+    .toast.error { background: #991b1b; }
+    /* ==================== INVOICE DETAIL ==================== */
+    .detail-page { padding: 16px; }
+    .detail-card {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--gray-100);
+      margin-bottom: 16px;
+    }
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .detail-row:last-child { border-bottom: none; }
+    .detail-label { font-size: 13px; color: var(--gray-500); }
+    .detail-value { font-size: 14px; font-weight: 600; color: var(--gray-800); text-align: right; }
+    .detail-amount { font-size: 24px; font-weight: 800; color: var(--danger); }
+    .detail-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .detail-actions button {
+      flex: 1;
+      min-width: 100px;
+      padding: 12px;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-danger { background: #fee2e2; color: #991b1b; }
+    .btn-success { background: #d1fae5; color: #065f46; }
+    .btn-outline { background: var(--gray-100); color: var(--gray-700); }
+    .detail-actions button:active { opacity: 0.85; }
+    /* ==================== CONFIRM DIALOG ==================== */
+    .confirm-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 250;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .confirm-overlay.show { display: flex; }
+    .confirm-box {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      max-width: 320px;
+      width: 100%;
+      text-align: center;
+    }
+    .confirm-box h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+    .confirm-box p { font-size: 14px; color: var(--gray-500); margin-bottom: 20px; }
+    .confirm-box .btns { display: flex; gap: 10px; }
+    .confirm-box button { flex: 1; padding: 12px; border-radius: var(--radius); font-size: 15px; font-weight: 600; cursor: pointer; border: none; }
+    .confirm-box .btn-cancel { background: var(--gray-100); color: var(--gray-700); }
+    .confirm-box .btn-ok { background: var(--danger); color: #fff; }
+    /* ==================== MISC ==================== */
+    .hidden { display: none !important; }
+    .page-loading {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gray-400);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- ===== LOGIN VIEW ===== -->
+    <div class="view login-view active" id="view-login">
+      <div class="login-bg">
+        <div class="login-card">
+          <div class="login-logo">
+            <div class="login-logo-icon">
+              <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+            </div>
+            <h1>催催侠</h1>
+            <p>AI智能催款话术，一键生成专业催款消息</p>
+          </div>
+          <div class="error-msg" id="login-error"></div>
+          <form id="login-form" onsubmit="return handleLogin(event)">
+            <div class="form-group">
+              <label class="form-label">邮箱地址</label>
+              <input class="form-input" type="email" id="login-email" placeholder="your@email.com" required autocomplete="email" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">密码</label>
+              <input class="form-input" type="password" id="login-password" placeholder="输入密码" required autocomplete="current-password" />
+            </div>
+            <button type="submit" class="btn-primary" id="login-btn">登录</button>
+          </form>
+          <div class="login-toggle">
+            还没有账号？<a onclick="showRegister()">立即注册</a>
+          </div>
+          <div class="disclaimer-box">
+            <strong>⚠️ 免责提示</strong><br/>
+            AI生成的话术仅供辅助参考，使用前请自行判断适当性。使用本服务即表示同意《开发者服务免责协议》。
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== REGISTER VIEW ===== -->
+    <div class="view register-view" id="view-register">
+      <div class="login-bg">
+        <div class="login-card">
+          <div class="login-logo">
+            <div class="login-logo-icon">
+              <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+            </div>
+            <h1>创建账号</h1>
+            <p>注册即表示同意我们的服务条款</p>
+          </div>
+          <div class="error-msg" id="reg-error"></div>
+          <form id="reg-form" onsubmit="return handleRegister(event)">
+            <div class="form-group">
+              <label class="form-label">昵称（选填）</label>
+              <input class="form-input" type="text" id="reg-nickname" placeholder="你怎么称呼？" autocomplete="name" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">邮箱地址</label>
+              <input class="form-input" type="email" id="reg-email" placeholder="your@email.com" required autocomplete="email" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">设置密码</label>
+              <input class="form-input" type="password" id="reg-password" placeholder="至少8个字符" required autocomplete="new-password" />
+            </div>
+            <button type="submit" class="btn-primary" id="reg-btn">注册账号</button>
+          </form>
+          <div class="login-toggle">
+            已有账号？<a onclick="showLogin()">去登录</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MAIN APP (after login) ===== -->
+    <div class="view app-view" id="view-app">
+
+      <!-- TOP BAR -->
+      <div class="topbar">
+        <button class="topbar-back hidden" id="topbar-back" onclick="goBack()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+          返回
+        </button>
+        <span class="topbar-title" id="topbar-title">催催侠</span>
+        <div class="topbar-right">
+          <button class="topbar-btn" id="topbar-logout" onclick="handleLogout()">退出</button>
+        </div>
+      </div>
+
+      <!-- DASHBOARD VIEW -->
+      <div class="view sub-view active" id="view-dashboard">
+        <div class="dash-header">
+          <div class="dash-greeting" id="greeting">你好</div>
+          <div class="dash-title">账款总览</div>
+          <div class="dash-stats" id="dash-stats">
+            <div class="stat-card">
+              <div class="stat-value" id="stat-total">0</div>
+              <div class="stat-label">总账款(元)</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="stat-overdue">0</div>
+              <div class="stat-label">已逾期</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="stat-count">0</div>
+              <div class="stat-label">账款数</div>
+            </div>
+          </div>
+        </div>
+        <div class="dash-content">
+          <div class="section-title">
+            最近的账款
+            <span class="more" onclick="navigateTo('clients')">客户管理</span>
+          </div>
+          <div class="invoice-list" id="invoice-list">
+            <div class="page-loading" id="invoice-loading">加载中...</div>
+          </div>
+        </div>
+        <button class="fab" onclick="openAddInvoice()">+</button>
+      </div>
+
+      <!-- AI GENERATE VIEW -->
+      <div class="view sub-view" id="view-ai">
+        <div class="ai-page">
+          <div class="ai-intro">
+            <h2>🤖 AI 催款话术生成</h2>
+            <p>输入客户和账款信息，AI自动生成适合微信/短信/邮件的专业催款话术</p>
+          </div>
+          <form class="ai-form" id="ai-form" onsubmit="return handleGenerate(event)">
+            <div class="form-group">
+              <label class="form-label">选择客户</label>
+              <select class="form-select" id="ai-client-id" onchange="onClientSelect()">
+                <option value="">-- 选择已有客户 --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">客户姓名</label>
+              <input class="form-input" type="text" id="ai-client-name" placeholder="输入客户姓名" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">客户类型</label>
+              <select class="form-select" id="ai-client-type">
+                <option value="new">新客户（首次合作）</option>
+                <option value="old" selected>老客户（多次合作）</option>
+                <option value="vip">VIP客户</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">项目名称</label>
+              <input class="form-input" type="text" id="ai-project" placeholder="如：品牌官网设计" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">逾期天数</label>
+              <select class="form-select" id="ai-days">
+                <option value="1">1天</option>
+                <option value="3">3天</option>
+                <option value="7" selected>7天</option>
+                <option value="14">14天</option>
+                <option value="30">30天</option>
+                <option value="60">60天以上</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">欠款金额（元）</label>
+              <input class="form-input" type="number" id="ai-amount" placeholder="如：5000" />
+            </div>
+            <button type="submit" class="btn-primary" id="ai-btn">🚀 生成催款话术</button>
+          </form>
+          <div class="ai-loading" id="ai-loading">
+            <div class="spinner"></div>
+            <div>AI正在生成中...</div>
+          </div>
+          <div class="ai-result" id="ai-result"></div>
+        </div>
+      </div>
+
+      <!-- CLIENTS VIEW -->
+      <div class="view sub-view" id="view-clients">
+        <div class="clients-page">
+          <div class="search-bar">
+            <input class="form-input" type="text" id="client-search" placeholder="搜索客户..." oninput="filterClients()" />
+            <button class="btn-add" onclick="openAddClient()">+ 新增</button>
+          </div>
+          <div class="invoice-list" id="client-list">
+            <div class="page-loading" id="client-loading">加载中...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INVOICE DETAIL VIEW -->
+      <div class="view sub-view" id="view-detail">
+        <div class="detail-page" id="detail-content">
+          <!-- 动态填充 -->
+        </div>
+      </div>
+
+      <!-- BOTTOM NAV -->
+      <nav class="bottom-nav">
+        <button class="nav-item active" data-view="dashboard" onclick="navigateTo('dashboard')">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+          首页
+        </button>
+        <button class="nav-item" data-view="ai" onclick="navigateTo('ai')">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 10.12h-6.78l2.74-2.82c-2.73-2.7-7.15-2.8-9.88-.1-2.73 2.71-2.73 7.08 0 9.79 2.73 2.71 7.15 2.71 9.88 0C18.32 15.65 19 14.08 19 12.1h2c0 1.98-.88 4.55-2.64 6.29-3.51 3.48-9.21 3.48-12.72 0-3.5-3.47-3.53-9.11-.02-12.58 3.51-3.47 9.14-3.47 12.65 0L21 3v7.12zM12.5 8v4.25l3.5 2.08-.72 1.21L11 13V8z"/></svg>
+          AI生成
+        </button>
+        <button class="nav-item" data-view="clients" onclick="navigateTo('clients')">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+          客户
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <!-- ADD INVOICE MODAL -->
+  <div class="modal-overlay" id="modal-invoice">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <span class="modal-title" id="modal-invoice-title">新增账款</span>
+        <button class="modal-close" onclick="closeModal('modal-invoice')">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="invoice-form" onsubmit="return handleSaveInvoice(event)">
+          <input type="hidden" id="invoice-id" />
+          <div class="form-group">
+            <label class="form-label">客户姓名 *</label>
+            <input class="form-input" type="text" id="inv-client" placeholder="输入客户姓名" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">客户电话（选填）</label>
+            <input class="form-input" type="tel" id="inv-phone" placeholder="输入手机号" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">项目名称 *</label>
+            <input class="form-input" type="text" id="inv-project" placeholder="如：品牌官网设计" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">欠款金额（元）*</label>
+            <input class="form-input" type="number" id="inv-amount" placeholder="如：5000" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">到期日期</label>
+            <input class="form-input" type="date" id="inv-due-date" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">状态</label>
+            <select class="form-select" id="inv-status">
+              <option value="pending">未到期</option>
+              <option value="overdue">已逾期</option>
+              <option value="paid">已结清</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">备注（选填）</label>
+            <input class="form-input" type="text" id="inv-note" placeholder="补充说明" />
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="closeModal('modal-invoice')">取消</button>
+        <button type="submit" form="invoice-form" class="btn-primary" id="inv-save-btn">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD CLIENT MODAL -->
+  <div class="modal-overlay" id="modal-client">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <span class="modal-title" id="modal-client-title">新增客户</span>
+        <button class="modal-close" onclick="closeModal('modal-client')">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="client-form" onsubmit="return handleSaveClient(event)">
+          <input type="hidden" id="client-id" />
+          <div class="form-group">
+            <label class="form-label">客户姓名 *</label>
+            <input class="form-input" type="text" id="cl-name" placeholder="输入客户姓名" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">联系电话</label>
+            <input class="form-input" type="tel" id="cl-phone" placeholder="手机号" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">邮箱</label>
+            <input class="form-input" type="email" id="cl-email" placeholder="邮箱（选填）" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">公司/职位（选填）</label>
+            <input class="form-input" type="text" id="cl-company" placeholder="公司名称或职位" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">备注</label>
+            <input class="form-input" type="text" id="cl-note" placeholder="补充说明" />
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="closeModal('modal-client')">取消</button>
+        <button type="submit" form="client-form" class="btn-primary" id="cl-save-btn">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRM DIALOG -->
+  <div class="confirm-overlay" id="confirm-dialog">
+    <div class="confirm-box">
+      <h3 id="confirm-title">确认操作</h3>
+      <p id="confirm-msg">确定要执行此操作吗？</p>
+      <div class="btns">
+        <button class="btn-cancel" onclick="closeConfirm()">取消</button>
+        <button class="btn-ok" id="confirm-ok" onclick="confirmOK()">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==================== CONFIG ==================== */
+    // 局域网访问：用电脑局域网 IP
+    // 手机和电脑在同一 WiFi 下，用这个地址访问
+    const API_BASE = 'http://192.168.0.107:8001/api';
+    // 注意：如果电脑 IP 变了，请修改上面的地址
+    // 查看电脑 IP 命令：ipconfig | findstr "IPv4"
+
+    /* ==================== STATE ==================== */
+    let token = localStorage.getItem('cc_token');
+    let user = JSON.parse(localStorage.getItem('cc_user') || 'null');
+    let invoices = [];
+    let clients = [];
+    let currentDetail = null;
+    let confirmCallback = null;
+
+    /* ==================== INIT ==================== */
+    document.addEventListener('DOMContentLoaded', () => {
+      if (token) {
+        showApp();
+        loadDashboard();
+      }
+    });
+
+    /* ==================== AUTH ==================== */
+    function showLogin() {
+      document.getElementById('view-login').classList.add('active');
+      document.getElementById('view-register').classList.remove('active');
+      document.getElementById('login-error').classList.remove('show');
+    }
+
+    function showRegister() {
+      document.getElementById('view-login').classList.remove('active');
+      document.getElementById('view-register').classList.add('active');
+      document.getElementById('reg-error').classList.remove('show');
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
+      const btn = document.getElementById('login-btn');
+      const errEl = document.getElementById('login-error');
+
+      btn.disabled = true;
+      btn.textContent = '登录中...';
+      errEl.classList.remove('show');
+
+      try {
+        const formData = new FormData();
+        formData.append('username', email);
+        formData.append('password', password);
+
+        const res = await fetch(`${API_BASE}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({ username: email, password }),
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || '登录失败');
+
+        token = data.access_token;
+        localStorage.setItem('cc_token', token);
+        await fetchUser();
+        showApp();
+        toast('登录成功！', 'success');
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.add('show');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '登录';
+      }
+      return false;
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const nickname = document.getElementById('reg-nickname').value;
+      const email = document.getElementById('reg-email').value;
+      const password = document.getElementById('reg-password').value;
+      const btn = document.getElementById('reg-btn');
+      const errEl = document.getElementById('reg-error');
+
+      if (password.length < 8) {
+        errEl.textContent = '密码长度至少为8个字符';
+        errEl.classList.add('show');
+        return false;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '注册中...';
+      errEl.classList.remove('show');
+
+      try {
+        const res = await fetch(`${API_BASE}/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password, nickname, agreed_to_disclaimer: true }),
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || '注册失败');
+
+        token = data.access_token;
+        localStorage.setItem('cc_token', token);
+        await fetchUser();
+        showApp();
+        toast('注册成功！欢迎使用催催侠', 'success');
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.add('show');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '注册账号';
+      }
+      return false;
+    }
+
+    async function fetchUser() {
+      try {
+        const res = await fetch(`${API_BASE}/auth/me`, authHeaders());
+        if (!res.ok) throw new Error();
+        user = await res.json();
+        localStorage.setItem('cc_user', JSON.stringify(user));
+        updateGreeting();
+      } catch { user = null; }
+    }
+
+    function handleLogout() {
+      localStorage.removeItem('cc_token');
+      localStorage.removeItem('cc_user');
+      token = null;
+      user = null;
+      document.getElementById('view-app').classList.remove('active');
+      document.getElementById('view-login').classList.add('active');
+      toast('已退出登录');
+    }
+
+    /* ==================== APP NAVIGATION ==================== */
+    function showApp() {
+      document.getElementById('view-login').classList.remove('active');
+      document.getElementById('view-register').classList.remove('active');
+      document.getElementById('view-app').classList.add('active');
+      updateGreeting();
+    }
+
+    function updateGreeting() {
+      if (!user) return;
+      const hour = new Date().getHours();
+      let greeting = '你好';
+      if (hour < 12) greeting = '早上好';
+      else if (hour < 18) greeting = '下午好';
+      else greeting = '晚上好';
+      document.getElementById('greeting').textContent = `${greeting}，${user.nickname || '用户'}`;
+    }
+
+    function navigateTo(view) {
+      // Close any open modals first
+      document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('show'));
+      document.querySelectorAll('.confirm-overlay').forEach(m => m.classList.remove('show'));
+
+      document.querySelectorAll('.sub-view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+      document.getElementById(`view-${view}`).classList.add('active');
+      document.querySelector(`.nav-item[data-view="${view}"]`)?.classList.add('active');
+
+      const titles = { dashboard: '催催侠', ai: 'AI催款话术', clients: '客户管理', detail: '账款详情' };
+      document.getElementById('topbar-title').textContent = titles[view] || '催催侠';
+
+      // Back button
+      const backBtn = document.getElementById('topbar-back');
+      backBtn.classList.toggle('hidden', view === 'dashboard');
+
+      // Load data
+      if (view === 'dashboard') loadDashboard();
+      if (view === 'ai') loadClientSelect();
+      if (view === 'clients') loadClients();
+    }
+
+    function goBack() {
+      navigateTo('dashboard');
+    }
+
+    /* ==================== DASHBOARD ==================== */
+    async function loadDashboard() {
+      document.getElementById('invoice-loading').style.display = 'flex';
+      document.getElementById('invoice-list').innerHTML = '<div class="page-loading">加载中...</div>';
+      try {
+        await Promise.all([loadInvoices()]);
+      } catch {}
+      document.getElementById('invoice-loading').style.display = 'none';
+    }
+
+    async function loadInvoices() {
+      try {
+        const res = await fetch(`${API_BASE}/invoices`, authHeaders());
+        if (!res.ok) throw new Error();
+        invoices = await res.json();
+        renderInvoiceStats();
+        renderInvoiceList(invoices.slice(0, 10));
+      } catch {
+        document.getElementById('invoice-list').innerHTML = '<div class="empty-state"><div class="empty-icon">⚠️</div><p>加载失败，请检查网络</p></div>';
+      }
+    }
+
+    function renderInvoiceStats() {
+      const total = invoices.reduce((s, i) => s + (i.amount || 0), 0);
+      const overdue = invoices.filter(i => i.status === 'overdue').length;
+      document.getElementById('stat-total').textContent = total >= 10000 ? (total/10000).toFixed(1) + 'w' : total;
+      document.getElementById('stat-overdue').textContent = overdue;
+      document.getElementById('stat-count').textContent = invoices.length;
+    }
+
+    function renderInvoiceList(list) {
+      const el = document.getElementById('invoice-list');
+      if (!list.length) {
+        el.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div><p>还没有账款记录<br/><span style="font-size:12px;color:#d1d5db">点击右下角 + 添加第一笔账款</span></p></div>';
+        return;
+      }
+      el.innerHTML = list.map(inv => {
+        const statusMap = { paid: '已结清', overdue: '已逾期', pending: '未到期' };
+        const clsMap = { paid: 'status-paid', overdue: 'status-overdue', pending: 'status-pending' };
+        const status = inv.status || 'pending';
+        return `
+          <div class="invoice-card" onclick="showInvoiceDetail(${inv.id})">
+            <div class="invoice-top">
+              <div class="invoice-client">${escHtml(inv.client_name || '未知客户')}</div>
+              <div class="invoice-amount">¥${(inv.amount/100).toFixed(0)}</div>
+            </div>
+            <div class="invoice-bottom">
+              <div class="invoice-project">${escHtml(inv.project_title || '未填写项目')}</div>
+              <div class="invoice-status ${clsMap[status]}">${statusMap[status]}</div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    /* ==================== INVOICE DETAIL ==================== */
+    async function showInvoiceDetail(id) {
+      try {
+        const res = await fetch(`${API_BASE}/invoices/${id}`, authHeaders());
+        if (!res.ok) throw new Error();
+        currentDetail = await res.json();
+        renderDetail(currentDetail);
+        navigateTo('detail');
+      } catch {
+        toast('加载失败', 'error');
+      }
+    }
+
+    function renderDetail(inv) {
+      const statusMap = { paid: '已结清', overdue: '已逾期', pending: '未到期' };
+      const statusCls = { paid: 'status-paid', overdue: 'status-overdue', pending: 'status-pending' };
+      const s = inv.status || 'pending';
+      document.getElementById('detail-content').innerHTML = `
+        <div class="detail-card">
+          <div style="text-align:center;padding-bottom:12px;border-bottom:1px solid #f3f4f6;">
+            <div style="font-size:12px;color:#9ca3af;margin-bottom:4px;">欠款金额</div>
+            <div class="detail-amount">¥${(inv.amount/100).toFixed(2)}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">客户姓名</div>
+            <div class="detail-value">${escHtml(inv.client_name || '-')}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">项目名称</div>
+            <div class="detail-value">${escHtml(inv.project_title || '-')}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">联系电话</div>
+            <div class="detail-value">${inv.client_phone || '-'}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">到期日期</div>
+            <div class="detail-value">${inv.due_date || '-'}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">当前状态</div>
+            <div class="detail-value"><span class="invoice-status ${statusCls[s]}">${statusMap[s]}</span></div>
+          </div>
+          ${inv.notes ? `<div class="detail-row"><div class="detail-label">备注</div><div class="detail-value" style="max-width:200px;word-break:break-all">${escHtml(inv.notes)}</div></div>` : ''}
+          <div class="detail-row">
+            <div class="detail-label">创建时间</div>
+            <div class="detail-value" style="font-size:12px">${inv.created_at ? new Date(inv.created_at).toLocaleDateString('zh-CN') : '-'}</div>
+          </div>
+        </div>
+        <div class="detail-actions">
+          <button class="btn-danger" onclick="deleteInvoice(${inv.id})">删除</button>
+          <button class="btn-outline" onclick="openEditInvoice(${inv.id})">编辑</button>
+          ${s !== 'paid' ? `<button class="btn-success" onclick="markPaid(${inv.id})">标记已结清</button>` : ''}
+          ${s !== 'paid' ? `<button class="btn-outline" style="flex:2" onclick="goToAIForInvoice(${inv.id})">🤖 AI催款</button>` : ''}
+        </div>
+      `;
+      document.getElementById('topbar-title').textContent = '账款详情';
+      document.getElementById('topbar-back').classList.remove('hidden');
+    }
+
+    async function markPaid(id) {
+      try {
+        const res = await fetch(`${API_BASE}/invoices/${id}`, {
+          method: 'PUT',
+          headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'paid' }),
+        });
+        if (!res.ok) throw new Error();
+        toast('已标记为结清', 'success');
+        await loadInvoices();
+        showInvoiceDetail(id);
+      } catch { toast('操作失败', 'error'); }
+    }
+
+    async function deleteInvoice(id) {
+      showConfirm('删除账款', '确定要删除这笔账款吗？此操作不可撤销。', async () => {
+        try {
+          const res = await fetch(`${API_BASE}/invoices/${id}`, { method: 'DELETE', headers: authHeaders() });
+          if (!res.ok) throw new Error();
+          toast('已删除', 'success');
+          await loadInvoices();
+          navigateTo('dashboard');
+        } catch { toast('删除失败', 'error'); }
+      });
+    }
+
+    /* ==================== ADD / EDIT INVOICE ==================== */
+    function openAddInvoice() {
+      document.getElementById('invoice-id').value = '';
+      document.getElementById('inv-client').value = '';
+      document.getElementById('inv-phone').value = '';
+      document.getElementById('inv-project').value = '';
+      document.getElementById('inv-amount').value = '';
+      document.getElementById('inv-due-date').value = '';
+      document.getElementById('inv-status').value = 'pending';
+      document.getElementById('inv-note').value = '';
+      document.getElementById('modal-invoice-title').textContent = '新增账款';
+      openModal('modal-invoice');
+    }
+
+    function openEditInvoice(id) {
+      const inv = invoices.find(i => i.id === id) || currentDetail;
+      if (!inv) return;
+      document.getElementById('invoice-id').value = inv.id;
+      document.getElementById('inv-client').value = inv.client_name || '';
+      document.getElementById('inv-phone').value = inv.client_phone || '';
+      document.getElementById('inv-project').value = inv.project_title || '';
+      document.getElementById('inv-amount').value = inv.amount ? (inv.amount / 100).toFixed(0) : '';
+      document.getElementById('inv-due-date').value = inv.due_date || '';
+      document.getElementById('inv-status').value = inv.status || 'pending';
+      document.getElementById('inv-note').value = inv.notes || '';
+      document.getElementById('modal-invoice-title').textContent = '编辑账款';
+      openModal('modal-invoice');
+    }
+
+    async function handleSaveInvoice(e) {
+      e.preventDefault();
+      const id = document.getElementById('invoice-id').value;
+      const client_name = document.getElementById('inv-client').value.trim();
+      const client_phone = document.getElementById('inv-phone').value.trim();
+      const project_title = document.getElementById('inv-project').value.trim();
+      const amount = Math.round(parseFloat(document.getElementById('inv-amount').value) * 100); // 元→分
+      const due_date = document.getElementById('inv-due-date').value || null;
+      const status = document.getElementById('inv-status').value;
+      const notes = document.getElementById('inv-note').value.trim();
+
+      if (!client_name || !project_title || !amount) { toast('请填写必填项', 'error'); return false; }
+
+      const body = { client_name, client_phone, project_title, amount, status, notes };
+      if (due_date) body.due_date = due_date;
+
+      const method = id ? 'PUT' : 'POST';
+      const url = id ? `${API_BASE}/invoices/${id}` : `${API_BASE}/invoices`;
+
+      try {
+        const res = await fetch(url, { method, headers: { ...authHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        if (!res.ok) { const d = await res.json(); throw new Error(d.detail || '保存失败'); }
+        toast(id ? '已更新' : '已添加', 'success');
+        closeModal('modal-invoice');
+        await loadInvoices();
+        if (id) showInvoiceDetail(parseInt(id));
+      } catch (err) { toast(err.message, 'error'); }
+      return false;
+    }
+
+    /* ==================== CLIENTS ==================== */
+    async function loadClients() {
+      document.getElementById('client-loading').style.display = 'flex';
+      try {
+        const res = await fetch(`${API_BASE}/clients`, authHeaders());
+        if (!res.ok) throw new Error();
+        clients = await res.json();
+        renderClientList(clients);
+      } catch {
+        document.getElementById('client-list').innerHTML = '<div class="empty-state"><div class="empty-icon">⚠️</div><p>加载失败</p></div>';
+      }
+      document.getElementById('client-loading').style.display = 'none';
+    }
+
+    function renderClientList(list) {
+      const el = document.getElementById('client-list');
+      if (!list.length) {
+        el.innerHTML = '<div class="empty-state"><div class="empty-icon">👥</div><p>还没有客户<br/><span style="font-size:12px;color:#d1d5db">点击右上角 + 新增客户</span></p></div>';
+        return;
+      }
+      el.innerHTML = list.map(c => `
+        <div class="client-card" onclick="openEditClient(${c.id})">
+          <div class="client-info">
+            <div class="client-name">${escHtml(c.name || c.client_name || '未知')}</div>
+            <div class="client-phone">${c.phone || c.client_phone || '未填写电话'}</div>
+          </div>
+          <div class="client-arrow">›</div>
+        </div>`).join('');
+    }
+
+    function filterClients() {
+      const q = document.getElementById('client-search').value.toLowerCase();
+      const filtered = clients.filter(c => (c.name || '').toLowerCase().includes(q) || (c.phone || '').includes(q));
+      renderClientList(filtered);
+    }
+
+    function openAddClient() {
+      document.getElementById('client-id').value = '';
+      document.getElementById('cl-name').value = '';
+      document.getElementById('cl-phone').value = '';
+      document.getElementById('cl-email').value = '';
+      document.getElementById('cl-company').value = '';
+      document.getElementById('cl-note').value = '';
+      document.getElementById('modal-client-title').textContent = '新增客户';
+      openModal('modal-client');
+    }
+
+    function openEditClient(id) {
+      const c = clients.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('client-id').value = c.id;
+      document.getElementById('cl-name').value = c.name || c.client_name || '';
+      document.getElementById('cl-phone').value = c.phone || c.client_phone || '';
+      document.getElementById('cl-email').value = c.email || '';
+      document.getElementById('cl-company').value = c.company || '';
+      document.getElementById('cl-note').value = c.notes || '';
+      document.getElementById('modal-client-title').textContent = '编辑客户';
+      openModal('modal-client');
+    }
+
+    async function handleSaveClient(e) {
+      e.preventDefault();
+      const id = document.getElementById('client-id').value;
+      const name = document.getElementById('cl-name').value.trim();
+      const phone = document.getElementById('cl-phone').value.trim();
+      const email = document.getElementById('cl-email').value.trim();
+      const company = document.getElementById('cl-company').value.trim();
+      const notes = document.getElementById('cl-note').value.trim();
+
+      if (!name) { toast('请填写客户姓名', 'error'); return false; }
+
+      const body = { name, phone, email, company, notes };
+      const method = id ? 'PUT' : 'POST';
+      const url = id ? `${API_BASE}/clients/${id}` : `${API_BASE}/clients`;
+
+      try {
+        const res = await fetch(url, { method, headers: { ...authHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        if (!res.ok) { const d = await res.json(); throw new Error(d.detail || '保存失败'); }
+        toast(id ? '已更新' : '已添加', 'success');
+        closeModal('modal-client');
+        await loadClients();
+        await loadClientSelect();
+      } catch (err) { toast(err.message, 'error'); }
+      return false;
+    }
+
+    /* ==================== AI GENERATE ==================== */
+    async function loadClientSelect() {
+      const sel = document.getElementById('ai-client-id');
+      sel.innerHTML = '<option value="">-- 选择已有客户 --</option>';
+      try {
+        const res = await fetch(`${API_BASE}/clients`, authHeaders());
+        if (!res.ok) return;
+        clients = await res.json();
+        clients.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c.id;
+          opt.textContent = `${c.name || c.client_name || '未知'}${c.phone ? ' · ' + c.phone : ''}`;
+          sel.appendChild(opt);
+        });
+      } catch {}
+    }
+
+    function onClientSelect() {
+      const id = document.getElementById('ai-client-id').value;
+      if (!id) return;
+      const c = clients.find(x => x.id === parseInt(id));
+      if (c) {
+        document.getElementById('ai-client-name').value = c.name || c.client_name || '';
+      }
+    }
+
+    function goToAIForInvoice(id) {
+      const inv = invoices.find(i => i.id === id) || currentDetail;
+      if (!inv) return;
+      navigateTo('ai');
+      document.getElementById('ai-client-name').value = inv.client_name || '';
+      document.getElementById('ai-project').value = inv.project_title || '';
+      document.getElementById('ai-amount').value = inv.amount ? (inv.amount / 100).toFixed(0) : '';
+      if (inv.due_date) {
+        const due = new Date(inv.due_date);
+        const today = new Date();
+        const days = Math.floor((today - due) / 86400000);
+        if (days > 0) {
+          const opt = document.getElementById('ai-days').querySelector(`option[value="${Math.min(days, 60)}"]`);
+          if (opt) opt.selected = true;
+        }
+      }
+    }
+
+    async function handleGenerate(e) {
+      e.preventDefault();
+      const client_name = document.getElementById('ai-client-name').value.trim();
+      const project_title = document.getElementById('ai-project').value.trim();
+      const amount = parseFloat(document.getElementById('ai-amount').value) || 0;
+      const overdue_days = parseInt(document.getElementById('ai-days').value) || 7;
+      const client_type = document.getElementById('ai-client-type').value;
+
+      if (!client_name) { toast('请填写客户姓名', 'error'); return false; }
+      if (!amount) { toast('请填写欠款金额', 'error'); return false; }
+
+      const btn = document.getElementById('ai-btn');
+      btn.disabled = true;
+      btn.textContent = '生成中...';
+      document.getElementById('ai-loading').classList.add('show');
+      document.getElementById('ai-result').classList.remove('show');
+
+      try {
+        const res = await fetch(`${API_BASE}/ai/generate-reminder`, {
+          method: 'POST',
+          headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ client_name, project_title, amount, overdue_days, client_type }),
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || '生成失败');
+
+        renderAIResult(data);
+        toast('生成成功！', 'success');
+      } catch (err) {
+        toast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🚀 生成催款话术';
+        document.getElementById('ai-loading').classList.remove('show');
+      }
+      return false;
+    }
+
+    function renderAIResult(data) {
+      const msgs = data.messages || {};
+      const msgs2 = [
+        { type: '💬 友好版（微信）', text: msgs.wechat_friendly || '', btn: '复制微信' },
+        { type: '📄 正式版（微信）', text: msgs.wechat_formal || '', btn: '复制微信' },
+        { type: '📧 邮件版', text: msgs.email || '', btn: '复制邮件' },
+        { type: '⚡ 强催版（慎用）', text: msgs.firm || '', btn: '复制' },
+      ].filter(m => m.text);
+
+      let html = msgs2.map(m => `
+        <div class="msg-card">
+          <div class="msg-type">${m.type}</div>
+          <div class="msg-text">${escHtml(m.text)}</div>
+          <div class="msg-actions">
+            <button class="btn-copy" onclick="copyText(this, \`${m.text.replace(/`/g, '\\`').replace(/\n/g, '↵')}\`)">${m.btn}</button>
+            <button class="btn-share" onclick="shareText(\`${m.text.replace(/`/g, '\\`').replace(/\n/g, '↵')}\`)">分享</button>
+          </div>
+        </div>`).join('');
+
+      if (data.suggestion) {
+        html += `<div class="ai-tip"><strong>💡 建议：</strong>${escHtml(data.suggestion)}</div>`;
+      }
+
+      document.getElementById('ai-result').innerHTML = html;
+      document.getElementById('ai-result').classList.add('show');
+    }
+
+    /* ==================== UTILS ==================== */
+    function authHeaders() {
+      return { 'Authorization': `Bearer ${token}` };
+    }
+
+    function escHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('show');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('show');
+    }
+
+    // Close modal on overlay click
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+      overlay.addEventListener('click', e => {
+        if (e.target === overlay) overlay.classList.remove('show');
+      });
+    });
+
+    function showConfirm(title, msg, callback) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-msg').textContent = msg;
+      confirmCallback = callback;
+      document.getElementById('confirm-dialog').classList.add('show');
+    }
+
+    function closeConfirm() {
+      document.getElementById('confirm-dialog').classList.remove('show');
+      confirmCallback = null;
+    }
+
+    function confirmOK() {
+      if (confirmCallback) confirmCallback();
+      closeConfirm();
+    }
+
+    let toastTimer = null;
+    function toast(msg, type = '') {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast' + (type ? ' ' + type : '');
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function copyText(btn, text) {
+      const realText = text.replace(/↵/g, '\n');
+      navigator.clipboard.writeText(realText).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = '已复制!';
+        setTimeout(() => btn.textContent = orig, 1500);
+      }).catch(() => toast('复制失败，请手动复制', 'error'));
+    }
+
+    function shareText(text) {
+      const realText = text.replace(/↵/g, '\n');
+      if (navigator.share) {
+        navigator.share({ text: realText }).catch(() => {});
+      } else {
+        copyText({ textContent: '复制' }, realText);
+      }
+    }
+  </script>
+</body>
+</html>
